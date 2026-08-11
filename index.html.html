@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Borrowly — Don't buy it. Borrow it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16233A;
+    --ink-80: #16233ACC;
+    --chalk:#F5F3EC;
+    --paper:#ECE5D3;
+    --paper-line:#D9CFB4;
+    --brass:#B8842A;
+    --brass-dark:#8F6620;
+    --moss:#3F6B4F;
+    --moss-dark:#2E5039;
+    --rust:#B14E2C;
+    --charcoal:#22262B;
+    --muted:#6B6456;
+    --card-bg:#FFFDF7;
+    --shadow: 0 1px 0 rgba(22,35,58,0.05), 0 8px 20px -12px rgba(22,35,58,0.25);
+    --radius: 3px;
+    --disp: 'Zilla Slab', Georgia, serif;
+    --body: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--chalk);
+    color:var(--charcoal);
+    font-family:var(--body);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  h1,h2,h3,h4{font-family:var(--disp);margin:0;color:var(--ink);}
+  .mono{font-family:var(--mono);}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px;}
+  @media (max-width:640px){.wrap{padding:0 16px;}}
+
+  /* ---------- NAV ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:40;
+    background:var(--ink);
+    border-bottom:3px solid var(--brass);
+  }
+  .nav-row{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px;}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;flex-shrink:0;}
+  .brand .tag-icon{width:26px;height:26px;flex-shrink:0;}
+  .brand-word{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:0.2px;color:var(--chalk);}
+  nav.mainnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+  nav.mainnav::-webkit-scrollbar{display:none;}
+  nav.mainnav button{
+    background:none;border:none;color:#C9D1DE;
+    font-family:var(--body);font-weight:500;font-size:13.5px;
+    letter-spacing:0.04em;text-transform:uppercase;
+    padding:10px 14px;border-radius:2px;white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  nav.mainnav button:hover{color:#fff;}
+  nav.mainnav button.active{color:#fff;border-bottom:2px solid var(--brass);}
+  .nav-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .btn{
+    font-family:var(--body);font-weight:600;font-size:13.5px;
+    border-radius:2px;padding:9px 16px;border:1.5px solid transparent;
+    display:inline-flex;align-items:center;gap:6px;letter-spacing:0.01em;
+  }
+  .btn-brass{background:var(--brass);color:#fff;}
+  .btn-brass:hover{background:var(--brass-dark);}
+  .btn-outline{background:transparent;border-color:#3E4E6B;color:#DCE2EC;}
+  .btn-outline:hover{border-color:var(--brass);color:#fff;}
+  .btn-moss{background:var(--moss);color:#fff;}
+  .btn-moss:hover{background:var(--moss-dark);}
+  .btn-rust{background:transparent;border-color:var(--rust);color:var(--rust);}
+  .btn-rust:hover{background:var(--rust);color:#fff;}
+  .btn-ghost{background:transparent;border-color:var(--paper-line);color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-sm{padding:6px 12px;font-size:12.5px;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+  main{min-height:70vh;}
+  section.page{display:none;}
+  section.page.active{display:block;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;background:var(--ink);color:var(--chalk);
+    padding:78px 0 64px;overflow:hidden;border-bottom:1px solid #0e1626;
+  }
+  .hero-stamp{
+    position:absolute;right:-40px;top:20px;
+    font-family:var(--disp);font-weight:700;font-size:220px;
+    color:#ffffff08;letter-spacing:-4px;transform:rotate(-8deg);
+    pointer-events:none;user-select:none;white-space:nowrap;
+  }
+  @media (max-width:800px){.hero-stamp{display:none;}}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--brass);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--brass);display:inline-block;}
+  .hero h1{
+    font-size:52px;line-height:1.05;font-weight:700;color:#fff;max-width:720px;
+  }
+  .hero h1 .accent{color:var(--brass);}
+  .hero p.sub{
+    max-width:520px;color:#B9C2D4;font-size:16.5px;margin:18px 0 32px;
+  }
+  @media (max-width:640px){.hero h1{font-size:36px;} .hero{padding:52px 0 44px;}}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px;}
+  .search-box{
+    background:var(--card-bg);border-radius:3px;padding:6px;display:flex;gap:6px;
+    max-width:560px;box-shadow:var(--shadow);
+  }
+  .search-box input{
+    flex:1;border:none;background:transparent;padding:12px 14px;font-size:15px;color:var(--charcoal);outline:none;
+  }
+  .search-box button{border:none;}
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{padding:52px 0;}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:26px;gap:16px;flex-wrap:wrap;}
+  .section-head h2{font-size:26px;}
+  .section-head .link{font-family:var(--mono);font-size:12.5px;color:var(--moss);text-decoration:none;letter-spacing:0.03em;border-bottom:1px solid var(--moss);padding-bottom:2px;}
+  .section.alt{background:var(--paper);}
+
+  /* ---------- CATEGORY CHIPS ---------- */
+  .cat-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;}
+  .cat-chip{
+    flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px;
+    background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;
+    padding:16px 18px;min-width:104px;text-align:center;
+  }
+  .cat-chip:hover{border-color:var(--brass);}
+  .cat-chip svg{width:26px;height:26px;color:var(--ink);}
+  .cat-chip span{font-size:12px;font-weight:500;color:var(--charcoal);}
+  .cat-chip.active{border-color:var(--brass);background:#FFFCF4;}
+
+  /* ---------- LOAN TAG CARD (signature element) ---------- */
+  .tag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:22px;}
+  .loan-tag{
+    background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;
+    position:relative;box-shadow:var(--shadow);cursor:pointer;
+    display:flex;flex-direction:column;overflow:visible;
+  }
+  .loan-tag:hover{border-color:var(--brass);transform:translateY(-2px);transition:transform .15s ease;}
+  .loan-tag .punch{
+    position:absolute;top:14px;left:-1px;width:16px;height:16px;background:var(--chalk);
+    border:1px solid var(--paper-line);border-radius:50%;transform:translateX(-50%);
+  }
+  .tag-media{
+    height:132px;border-bottom:1px dashed var(--paper-line);
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#F2ECDB,#EBE3CE);position:relative;
+  }
+  .tag-media svg{width:46px;height:46px;color:var(--ink);opacity:0.72;}
+  .stamp{
+    position:absolute;top:10px;right:10px;
+    font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;
+    padding:4px 8px;border-radius:20px;border:1.5px solid currentColor;
+    transform:rotate(-4deg);background:#FFFDF7;
+  }
+  .stamp.green{color:var(--moss-dark);}
+  .stamp.amber{color:var(--brass-dark);}
+  .stamp.grey{color:var(--muted);}
+  .tag-body{padding:14px 16px 6px 20px;flex:1;display:flex;flex-direction:column;gap:6px;}
+  .tag-cat{font-family:var(--mono);font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--brass-dark);}
+  .tag-title{font-family:var(--disp);font-weight:600;font-size:17px;color:var(--ink);line-height:1.25;}
+  .tag-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);}
+  .tag-meta .dot{width:3px;height:3px;background:var(--muted);border-radius:50%;}
+  .verified-mark{display:inline-flex;align-items:center;gap:3px;color:var(--moss-dark);font-weight:600;}
+  .verified-mark svg{width:12px;height:12px;}
+  .tag-stub{
+    border-top:1px dashed var(--paper-line);margin-top:10px;padding:10px 16px 14px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .tag-price{font-family:var(--mono);font-weight:500;font-size:16px;color:var(--ink);}
+  .tag-price span{font-size:11px;color:var(--muted);font-weight:400;}
+  .tag-confirmed{font-family:var(--mono);font-size:10.5px;color:var(--muted);}
+
+  /* ---------- FILTER BAR ---------- */
+  .filter-bar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card-bg);
+    border:1px solid var(--paper-line);border-radius:3px;padding:14px 16px;margin-bottom:26px;
+  }
+  .filter-bar select, .filter-bar input[type=text]{
+    border:1px solid var(--paper-line);border-radius:2px;padding:8px 10px;font-size:13px;background:#fff;color:var(--charcoal);
+  }
+  .filter-bar label.check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--charcoal);}
+  .result-count{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto;}
+
+  /* ---------- TRUST STRIP ---------- */
+  .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  @media (max-width:760px){.trust-strip{grid-template-columns:1fr;}}
+  .trust-card{background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;padding:24px;}
+  .trust-card .num{font-family:var(--mono);color:var(--brass-dark);font-size:12px;letter-spacing:0.1em;margin-bottom:10px;}
+  .trust-card h3{font-size:18px;margin-bottom:8px;}
+  .trust-card p{color:var(--muted);font-size:13.5px;margin:0;}
+
+  footer{background:var(--ink);color:#93A0B8;padding:36px 0;margin-top:40px;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;}
+  footer .brand-word{font-size:16px;}
+
+  /* ---------- ITEM DETAIL ---------- */
+  .detail-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:36px;align-items:start;}
+  @media (max-width:860px){.detail-grid{grid-template-columns:1fr;}}
+  .detail-media{
+    height:300px;border-radius:3px;border:1px solid var(--paper-line);
+    background:linear-gradient(135deg,#F2ECDB,#EBE3CE);display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .detail-media svg{width:88px;height:88px;color:var(--ink);opacity:0.7;}
+  .breadcrumb{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:18px;}
+  .breadcrumb button{background:none;border:none;color:var(--moss);text-decoration:underline;font-family:var(--mono);font-size:12px;padding:0;}
+  .detail-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:20px 0 6px;}
+  .detail-title-row h1{font-size:30px;line-height:1.15;}
+  .rating-line{display:flex;align-items:center;gap:14px;font-size:13.5px;color:var(--muted);margin-bottom:18px;}
+  .stars{color:var(--brass);letter-spacing:1px;}
+  .includes-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;}
+  .includes-list li{font-size:13.5px;display:flex;align-items:center;gap:8px;}
+  .includes-list li::before{content:"—";color:var(--brass-dark);}
+  .side-card{background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;padding:22px;box-shadow:var(--shadow);}
+  .side-card h4{font-size:13px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-family:var(--body);font-weight:600;margin-bottom:14px;}
+  .price-line{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;}
+  .price-line strong{font-family:var(--mono);font-weight:500;color:var(--ink);}
+  .date-fields{display:flex;gap:10px;margin:14px 0;}
+  .date-fields div{flex:1;}
+  .date-fields label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;}
+  .date-fields input{width:100%;border:1px solid var(--paper-line);border-radius:2px;padding:8px;font-size:13px;font-family:var(--mono);}
+  .owner-card{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--paper-line);}
+  .owner-avatar{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:600;flex-shrink:0;}
+  .owner-name{font-weight:600;font-size:14px;color:var(--ink);}
+  .owner-sub{font-size:12px;color:var(--muted);}
+
+  /* ---------- FORM ---------- */
+  .form-card{background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;padding:32px;max-width:640px;box-shadow:var(--shadow);}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;}
+  .field .hint{font-size:12px;color:var(--muted);margin-top:5px;}
+  .field input, .field select, .field textarea{
+    width:100%;border:1px solid var(--paper-line);border-radius:2px;padding:10px 12px;font-size:14px;background:#fff;color:var(--charcoal);
+  }
+  .field textarea{resize:vertical;min-height:80px;font-family:var(--body);}
+  .field-row{display:flex;gap:16px;}
+  .field-row .field{flex:1;}
+
+  /* ---------- DASHBOARD ---------- */
+  .subtabs{display:flex;gap:8px;margin-bottom:26px;border-bottom:1px solid var(--paper-line);}
+  .subtabs button{
+    background:none;border:none;padding:10px 4px;margin-right:22px;font-size:13.5px;font-weight:600;
+    color:var(--muted);border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:0.03em;
+  }
+  .subtabs button.active{color:var(--ink);border-bottom-color:var(--brass);}
+  .req-card{background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;padding:18px 20px;margin-bottom:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+  .req-media{width:52px;height:52px;border-radius:3px;background:linear-gradient(135deg,#F2ECDB,#EBE3CE);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .req-media svg{width:24px;height:24px;color:var(--ink);opacity:0.7;}
+  .req-main{flex:1;min-width:180px;}
+  .req-title{font-weight:600;color:var(--ink);font-size:14.5px;}
+  .req-sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .req-status{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:4px 9px;border-radius:20px;border:1px solid currentColor;white-space:nowrap;}
+  .req-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .status-pending{color:var(--brass-dark);}
+  .status-accepted{color:var(--moss-dark);}
+  .status-paid{color:var(--moss-dark);}
+  .status-handed_over{color:var(--ink);}
+  .status-returned{color:var(--brass-dark);}
+  .status-rated{color:var(--muted);}
+  .status-declined{color:var(--rust);}
+  .empty-state{text-align:center;padding:56px 20px;border:1px dashed var(--paper-line);border-radius:3px;background:var(--card-bg);}
+  .empty-state h3{margin-bottom:8px;font-size:18px;}
+  .empty-state p{color:var(--muted);font-size:13.5px;margin:0 0 18px;}
+  .star-input{display:flex;gap:4px;}
+  .star-input button{background:none;border:none;font-size:18px;color:var(--paper-line);padding:2px;}
+  .star-input button.filled{color:var(--brass);}
+
+  /* ---------- PROFILE ---------- */
+  .profile-head{display:flex;gap:20px;align-items:center;margin-bottom:32px;}
+  .profile-avatar{width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:28px;flex-shrink:0;}
+  .profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+  @media (max-width:640px){.profile-stats{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--card-bg);border:1px solid var(--paper-line);border-radius:3px;padding:16px;text-align:center;}
+  .stat-num{font-family:var(--mono);font-size:22px;color:var(--ink);}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-top:4px;}
+
+  /* ---------- TOAST ---------- */
+  #toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:3px;font-size:13.5px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);border-left:3px solid var(--brass);
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:100;font-family:var(--body);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .divider-note{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--paper);border-radius:2px;padding:8px 12px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap nav-row">
+    <a class="brand" href="#" data-nav="home">
+      <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="#B8842A" stroke-width="1.6"><path d="M3 11 12 3l9 8-3 10H6L3 11Z"/><circle cx="12" cy="10" r="2" fill="#B8842A" stroke="none"/></svg>
+      <span class="brand-word">Borrowly</span>
+    </a>
+    <nav class="mainnav">
+      <button data-nav="explore">Explore</button>
+      <button data-nav="add-listing">List an item</button>
+      <button data-nav="dashboard">Dashboard</button>
+      <button data-nav="profile">Profile</button>
+    </nav>
+    <div class="nav-right">
+      <button class="btn btn-brass btn-sm" data-nav="add-listing">List an item</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <div class="hero-stamp">BORROW</div>
+      <div class="wrap">
+        <div class="eyebrow">A local marketplace for temporary access</div>
+        <h1>Don't buy it.<br><span class="accent">Borrow it.</span></h1>
+        <p class="sub">Access the cameras, tools, tents and gear you need — from people nearby who already own them. Verified owners, confirmed availability, no clutter.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-brass" data-nav="explore">Find something to borrow</button>
+          <button class="btn btn-outline" data-nav="add-listing">List an item</button>
+        </div>
+        <form class="search-box" id="hero-search-form">
+          <input type="text" id="hero-search-input" placeholder="What do you need to borrow? — try “camera” or “tent”" />
+          <button class="btn btn-brass" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="wrap">
+        <div class="section-head"><h2>Browse by category</h2></div>
+        <div class="cat-row" id="home-categories"></div>
+      </div>
+    </div>
+
+    <div class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Available near you</h2>
+          <a class="link" href="#" data-nav="explore">See all listings →</a>
+        </div>
+        <div class="tag-grid" id="home-nearby"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="wrap">
+        <div class="section-head"><h2>How Borrowly works</h2></div>
+        <div class="trust-strip">
+          <div class="trust-card"><div class="num">FOR BORROWERS</div><h3>Search, request, borrow</h3><p>Find a verified item nearby, request the dates you need, pay once the owner accepts, then return it when you're done.</p></div>
+          <div class="trust-card"><div class="num">FOR LENDERS</div><h3>List, approve, earn</h3><p>List anything sitting unused, review requests, hand it over, and get paid — with a deposit protecting you the whole time.</p></div>
+          <div class="trust-card"><div class="num">BUILT IN</div><h3>Trust, by default</h3><p>Verified owners, condition photos, deposits and honest availability stamps — so nobody borrows blind.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section alt">
+      <div class="wrap">
+        <div class="section-head"><h2>Why the availability stamp matters</h2></div>
+        <p style="max-width:640px;color:var(--muted);font-size:14.5px;margin-bottom:24px;">Most listings go stale — an item gets sold, lent elsewhere, or simply forgotten about. Every Borrowly listing carries a stamp showing when the owner last confirmed it's actually available, so you're never requesting a ghost.</p>
+        <div class="trust-strip">
+          <div class="trust-card"><div class="stamp green" style="position:static;display:inline-block;transform:none;margin-bottom:12px;">Available now</div><p>Confirmed by the owner within the last day.</p></div>
+          <div class="trust-card"><div class="stamp amber" style="position:static;display:inline-block;transform:none;margin-bottom:12px;">Usually available</div><p>Reliable, but check the calendar for your exact dates.</p></div>
+          <div class="trust-card"><div class="stamp grey" style="position:static;display:inline-block;transform:none;margin-bottom:12px;">Needs confirmation</div><p>Owner hasn't confirmed recently — request to nudge them.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORE ============ -->
+  <section class="page" id="page-explore">
+    <div class="section" style="padding-top:36px;">
+      <div class="wrap">
+        <h2 style="margin-bottom:20px;">Explore listings</h2>
+        <div class="filter-bar">
+          <input type="text" id="filter-search" placeholder="Search items…" style="min-width:180px;" />
+          <select id="filter-category"></select>
+          <select id="filter-availability">
+            <option value="all">Any availability</option>
+            <option value="available">Available now</option>
+            <option value="usually">Usually available</option>
+            <option value="unconfirmed">Needs confirmation</option>
+          </select>
+          <select id="filter-sort">
+            <option value="distance">Sort: Nearest</option>
+            <option value="price-asc">Sort: Price (low→high)</option>
+            <option value="price-desc">Sort: Price (high→low)</option>
+            <option value="rating">Sort: Top rated</option>
+          </select>
+          <label class="check"><input type="checkbox" id="filter-verified" /> Verified only</label>
+          <span class="result-count" id="result-count"></span>
+        </div>
+        <div class="tag-grid" id="explore-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ITEM DETAIL ============ -->
+  <section class="page" id="page-item">
+    <div class="section" style="padding-top:32px;">
+      <div class="wrap">
+        <div class="breadcrumb"><button data-nav="explore">← Back to Explore</button></div>
+        <div class="detail-grid" id="item-detail-root"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADD LISTING ============ -->
+  <section class="page" id="page-add-listing">
+    <div class="section" style="padding-top:36px;">
+      <div class="wrap">
+        <h2 style="margin-bottom:6px;">List an item</h2>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 26px;">A few honest details help borrowers trust your listing — and help it earn a Borrowly Verified stamp.</p>
+        <form class="form-card" id="listing-form">
+          <div class="field">
+            <label>Item title</label>
+            <input type="text" id="lf-title" placeholder="e.g. Canon EOS 1500D DSLR" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Category</label>
+              <select id="lf-category"></select>
+            </div>
+            <div class="field">
+              <label>Condition</label>
+              <select id="lf-condition">
+                <option>Like new</option>
+                <option selected>Good — light wear</option>
+                <option>Fair — fully functional</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Price per day (₹)</label>
+              <input type="number" id="lf-price" min="1" placeholder="300" required />
+            </div>
+            <div class="field">
+              <label>Security deposit (₹)</label>
+              <input type="number" id="lf-deposit" min="0" placeholder="2000" required />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Available from</label>
+              <input type="date" id="lf-from" required />
+            </div>
+            <div class="field">
+              <label>Available to</label>
+              <input type="date" id="lf-to" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea id="lf-desc" placeholder="What is it, and what should a borrower know?"></textarea>
+          </div>
+          <div class="field">
+            <label>What's included</label>
+            <input type="text" id="lf-includes" placeholder="Comma-separated — e.g. Charger, Carry case, Manual" />
+            <div class="hint">Listed as separate items on your listing page.</div>
+          </div>
+          <button type="submit" class="btn btn-brass">Publish listing</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="page" id="page-dashboard">
+    <div class="section" style="padding-top:36px;">
+      <div class="wrap">
+        <h2 style="margin-bottom:20px;">Dashboard</h2>
+        <div class="subtabs">
+          <button data-sub="borrowings" class="active">My Borrowings</button>
+          <button data-sub="listings">My Listings</button>
+          <button data-sub="requests">Requests <span id="req-badge" class="mono" style="font-size:11px;"></span></button>
+        </div>
+        <div id="dashboard-root"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section class="page" id="page-profile">
+    <div class="section" style="padding-top:36px;">
+      <div class="wrap">
+        <div class="profile-head">
+          <div class="profile-avatar">Y</div>
+          <div>
+            <h2 style="font-size:24px;" id="profile-name">You</h2>
+            <div class="rating-line" id="profile-sub"></div>
+          </div>
+        </div>
+        <div class="profile-stats" id="profile-stats"></div>
+        <div class="side-card" style="max-width:420px;">
+          <h4>Verification</h4>
+          <div id="verify-status" style="margin-bottom:14px;font-size:13.5px;"></div>
+          <button class="btn btn-moss btn-sm" id="btn-verify">Get Borrowly Verified</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand-word" style="font-family:var(--disp);color:#fff;">Borrowly</span>
+    <span>Temporary access, verified availability, local trust. Prototype build.</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== ICONS ===================== */
+  const ICONS = {
+    electronics:'<path d="M9 7V4M15 7V4M6 7h12v6a6 6 0 0 1-6 6 6 6 0 0 1-6-6V7Z"/><path d="M10 19v2M14 19v2"/>',
+    cameras:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="4"/><path d="M8 7 9.5 4h5L16 7"/>',
+    gaming:'<rect x="2" y="8" width="20" height="10" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18.5" cy="14.5" r="1"/>',
+    sports:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    books:'<path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/><path d="M4 9h7M13 9h7"/>',
+    camping:'<path d="M4 20 12 5l8 15Z"/><path d="M9 20l3-6 3 6"/>',
+    tools:'<path d="M14.5 6.5 6 15a2.1 2.1 0 1 0 3 3l8.5-8.5"/><path d="M17 3a4 4 0 0 0-4 5l-1 1 3 3 1-1a4 4 0 0 0 5-4l-2 2-2-2 2-2Z"/>',
+    music:'<circle cx="7" cy="17" r="3"/><path d="M10 17V4l9-2v13"/><circle cx="16" cy="15" r="3"/>',
+    party:'<path d="M4 20 20 4M6 4l14 4-4 14L4 12Z"/><circle cx="7" cy="7" r="1"/><circle cx="17" cy="17" r="1"/>',
+    kitchen:'<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 9v12"/><path d="M17 3v8a2 2 0 0 0 2 2v9"/>',
+    other:'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'
+  };
+  function iconSvg(key, extra){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '+(extra||'')+'>'+(ICONS[key]||ICONS.other)+'</svg>';
+  }
+
+  const CATEGORIES = [
+    {key:'electronics', label:'Electronics'},
+    {key:'cameras', label:'Cameras & Photography'},
+    {key:'gaming', label:'Gaming'},
+    {key:'sports', label:'Sports'},
+    {key:'books', label:'Books'},
+    {key:'camping', label:'Travel & Camping'},
+    {key:'tools', label:'Tools'},
+    {key:'music', label:'Musical Instruments'},
+    {key:'party', label:'Party & Event'},
+    {key:'kitchen', label:'Home & Kitchen'},
+    {key:'other', label:'Others'}
+  ];
+  function catLabel(key){ const c = CATEGORIES.find(c=>c.key===key); return c ? c.label : 'Others'; }
+
+  /* ===================== SEED DATA ===================== */
+  let idCounter = 100;
+  function nextId(){ return 'it' + (idCounter++); }
+
+  const items = [
+    {id:'it1', title:'Canon EOS 1500D DSLR', category:'cameras', price:400, deposit:3000, distance:1.8, avail:'available', rating:4.9, verified:true, owner:'Meera K.', lastConfirmed:'2 hours ago', from:'2026-08-14', to:'2026-08-20', desc:'Reliable entry-level DSLR, great for events and college shoots. Comes fully charged and tested before every handover.', includes:['Camera body','18–55mm kit lens','Battery + charger','Padded camera bag']},
+    {id:'it2', title:'Epson Home Projector', category:'electronics', price:350, deposit:2000, distance:3.2, avail:'usually', rating:4.6, verified:true, owner:'Arjun P.', lastConfirmed:'1 day ago', from:'2026-08-12', to:'2026-08-25', desc:'1080p home projector, perfect for movie nights and small presentations. HDMI + VGA cables included.', includes:['Projector unit','HDMI cable','Remote','Carry bag']},
+    {id:'it3', title:'4-Person Camping Tent', category:'camping', price:250, deposit:1500, distance:2.1, avail:'available', rating:4.8, verified:true, owner:'Nisha R.', lastConfirmed:'5 hours ago', from:'2026-08-11', to:'2026-08-30', desc:'Weatherproof 4-person tent, set up in under 10 minutes. Used twice, in excellent shape.', includes:['Tent + poles','Ground sheet','Stakes & guy lines']},
+    {id:'it4', title:'Bosch Cordless Drill Set', category:'tools', price:150, deposit:1000, distance:0.9, avail:'available', rating:4.7, verified:true, owner:'Farah S.', lastConfirmed:'3 hours ago', from:'2026-08-10', to:'2026-08-18', desc:'18V cordless drill with bit set — handles furniture assembly, shelving, small home projects.', includes:['Drill + battery','Charger','24-piece bit set']},
+    {id:'it5', title:'PS5 Console + 2 Controllers', category:'gaming', price:450, deposit:5000, distance:4.5, avail:'unconfirmed', rating:4.5, verified:false, owner:'Dev M.', lastConfirmed:'6 days ago', from:'2026-08-15', to:'2026-08-22', desc:'PS5 disc edition, two DualSense controllers. Great for a weekend or a party.', includes:['Console','2 controllers','HDMI cable']},
+    {id:'it6', title:'Yamaha Acoustic Guitar', category:'music', price:200, deposit:1500, distance:1.2, avail:'available', rating:5.0, verified:true, owner:'Kabir L.', lastConfirmed:'1 hour ago', from:'2026-08-10', to:'2026-09-05', desc:'Well-maintained acoustic, recently restrung. Comes with a soft case and a spare set of strings.', includes:['Guitar + soft case','Spare strings','Tuner clip']},
+    {id:'it7', title:'Foldable Badminton Set (4 rackets)', category:'sports', price:80, deposit:300, distance:0.6, avail:'available', rating:4.4, verified:false, owner:'Ritu B.', lastConfirmed:'12 hours ago', from:'2026-08-10', to:'2026-08-24', desc:'4 rackets, a tube of shuttles, and a portable net — good for a park or a terrace.', includes:['4 rackets','Shuttle tube','Portable net']},
+    {id:'it8', title:'Bluetooth PA Speaker + Mic', category:'party', price:300, deposit:2000, distance:2.8, avail:'usually', rating:4.6, verified:true, owner:'Sameer T.', lastConfirmed:'2 days ago', from:'2026-08-13', to:'2026-08-28', desc:'Loud enough for a terrace party or a small gathering. Wireless mic included.', includes:['PA speaker','Wireless mic','Charging cable']},
+    {id:'it9', title:'Stand Mixer (KitchenAid)', category:'kitchen', price:180, deposit:1200, distance:1.5, avail:'available', rating:4.9, verified:true, owner:'Anaya V.', lastConfirmed:'4 hours ago', from:'2026-08-10', to:'2026-08-31', desc:'Great for baking projects — comes with the whisk, paddle and dough hook attachments.', includes:['Mixer + bowl','Whisk attachment','Paddle & dough hook']},
+    {id:'it10', title:'GRE Prep Book Set', category:'books', price:40, deposit:200, distance:0.4, avail:'available', rating:4.3, verified:false, owner:'Owais K.', lastConfirmed:'10 hours ago', from:'2026-08-10', to:'2026-09-10', desc:'Full prep set, lightly annotated in pencil — erasable. Great for a focused study sprint.', includes:['Verbal guide','Quant guide','5 practice tests']},
+    {id:'it11', title:'GoPro Hero 11', category:'cameras', price:300, deposit:2500, distance:3.6, avail:'usually', rating:4.7, verified:true, owner:'Ishaan D.', lastConfirmed:'8 hours ago', from:'2026-08-12', to:'2026-08-26', desc:'Compact action cam, great for travel and sports. Two batteries so you rarely run out mid-day.', includes:['Camera','2 batteries','Waterproof case','Mount kit']},
+    {id:'it12', title:'Folding Table + 4 Chairs', category:'party', price:200, deposit:1000, distance:2.0, avail:'unconfirmed', rating:4.2, verified:false, owner:'Priya N.', lastConfirmed:'9 days ago', from:'2026-08-10', to:'2026-08-20', desc:'Sturdy folding set for a small gathering — fits easily in a hatchback.', includes:['Folding table','4 chairs']}
+  ];
+
+  const myItems = [
+    {id:'my1', title:'Sony A6400 Mirrorless Camera', category:'cameras', price:350, deposit:2500, distance:0, avail:'available', rating:4.8, verified:true, owner:'You', lastConfirmed:'Just now', from:'2026-08-10', to:'2026-09-15', desc:'Compact mirrorless with a versatile 16-50mm lens — great for travel and everyday shooting.', includes:['Camera body','16-50mm lens','Battery + charger','Strap']},
+    {id:'my2', title:'JBL PartyBox Speaker', category:'party', price:280, deposit:2000, distance:0, avail:'available', rating:4.6, verified:false, owner:'You', lastConfirmed:'Just now', from:'2026-08-10', to:'2026-09-01', desc:'Powerful portable speaker with built-in lights — good for house parties and small events.', includes:['Speaker unit','Charging cable']}
+  ];
+
+  function findItem(id){ return items.concat(myItems).find(i=>i.id===id); }
+
+  let requests = [
+    {id:'r1', itemId:'my1', itemTitle:'Sony A6400 Mirrorless Camera', direction:'incoming', counterpart:'Tanvi S.', from:'2026-08-16', to:'2026-08-18', status:'pending', total: 350*2+2500},
+    {id:'r2', itemId:'my2', itemTitle:'JBL PartyBox Speaker', direction:'incoming', counterpart:'Rohan G.', from:'2026-08-22', to:'2026-08-23', status:'pending', total: 280*1+2000}
+  ];
+  let requestIdCounter = 10;
+
+  let user = { name:'You', verified:false, memberSince:'January 2026', rating:4.8 };
+
+  /* ===================== STATE / ROUTER ===================== */
+  let state = { page:'home', itemId:null, dashSub:'borrowings' };
+
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._h);
+    toast._h = setTimeout(()=>t.classList.remove('show'), 2400);
+  }
+
+  function goto(page, opts){
+    state.page = page;
+    if(opts && opts.itemId) state.itemId = opts.itemId;
+    if(opts && opts.dashSub) state.dashSub = opts.dashSub;
+    document.querySelectorAll('section.page').forEach(s=>s.classList.remove('active'));
+    document.getElementById('page-'+page).classList.add('active');
+    document.querySelectorAll('nav.mainnav button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.nav===page);
+    });
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    render();
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.preventDefault();
+      goto(el.dataset.nav);
+    });
+  });
+
+  /* ===================== RENDER HELPERS ===================== */
+  function availMeta(avail){
+    if(avail==='available') return {label:'Available now', cls:'green'};
+    if(avail==='usually') return {label:'Usually available', cls:'amber'};
+    return {label:'Needs confirmation', cls:'grey'};
+  }
+
+  function tagCardHtml(item){
+    const am = availMeta(item.avail);
+    return `
+    <div class="loan-tag" data-open="${item.id}">
+      <div class="punch"></div>
+      <div class="tag-media">${iconSvg(item.category)}
+        <div class="stamp ${am.cls}">${am.label}</div>
+      </div>
+      <div class="tag-body">
+        <div class="tag-cat">${catLabel(item.category)}</div>
+        <div class="tag-title">${item.title}</div>
+        <div class="tag-meta">
+          <span>${item.distance>0? item.distance.toFixed(1)+' km away' : 'Your listing'}</span>
+          <span class="dot"></span>
+          <span>★ ${item.rating.toFixed(1)}</span>
+          ${item.verified? `<span class="dot"></span><span class="verified-mark">${iconSvg('other').replace('other','')}✓ Verified</span>` : ''}
+        </div>
+      </div>
+      <div class="tag-stub">
+        <div class="tag-price">₹${item.price}<span>/day</span></div>
+        <div class="tag-confirmed">Confirmed ${item.lastConfirmed}</div>
+      </div>
+    </div>`;
+  }
+
+  function bindCardOpens(root){
+    root.querySelectorAll('[data-open]').forEach(el=>{
+      el.addEventListener('click', ()=> goto('item', {itemId: el.dataset.open}));
+    });
+  }
+
+  /* ===================== HOME ===================== */
+  function renderHome(){
+    const catRoot = document.getElementById('home-categories');
+    catRoot.innerHTML = CATEGORIES.map(c=>`
+      <div class="cat-chip" data-cat="${c.key}">
+        ${iconSvg(c.key)}
+        <span>${c.label}</span>
+      </div>`).join('');
+    catRoot.querySelectorAll('[data-cat]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        exploreFilters.category = el.dataset.cat;
+        goto('explore');
+      });
+    });
+
+    const nearby = items.slice().sort((a,b)=>a.distance-b.distance).slice(0,6);
+    const nearbyRoot = document.getElementById('home-nearby');
+    nearbyRoot.innerHTML = nearby.map(tagCardHtml).join('');
+    bindCardOpens(nearbyRoot);
+  }
+
+  document.getElementById('hero-search-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    exploreFilters.q = document.getElementById('hero-search-input').value;
+    goto('explore');
+  });
+
+  /* ===================== EXPLORE ===================== */
+  let exploreFilters = { q:'', category:'all', avail:'all', verified:false, sort:'distance' };
+
+  function populateCategorySelect(sel, includeAll){
+    sel.innerHTML = (includeAll? '<option value="all">All categories</option>' : '') +
+      CATEGORIES.map(c=>`<option value="${c.key}">${c.label}</option>`).join('');
+  }
+
+  function renderExplore(){
+    const catSel = document.getElementById('filter-category');
+    if(!catSel.dataset.filled){ populateCategorySelect(catSel, true); catSel.dataset.filled='1'; }
+    catSel.value = exploreFilters.category;
+    document.getElementById('filter-search').value = exploreFilters.q;
+    document.getElementById('filter-availability').value = exploreFilters.avail;
+    document.getElementById('filter-sort').value = exploreFilters.sort;
+    document.getElementById('filter-verified').checked = exploreFilters.verified;
+
+    let list = items.slice();
+    if(exploreFilters.q.trim()){
+      const q = exploreFilters.q.trim().toLowerCase();
+      list = list.filter(i=> i.title.toLowerCase().includes(q) || catLabel(i.category).toLowerCase().includes(q));
+    }
+    if(exploreFilters.category !== 'all') list = list.filter(i=>i.category===exploreFilters.category);
+    if(exploreFilters.avail !== 'all') list = list.filter(i=>i.avail===exploreFilters.avail);
+    if(exploreFilters.verified) list = list.filter(i=>i.verified);
+
+    if(exploreFilters.sort==='distance') list.sort((a,b)=>a.distance-b.distance);
+    if(exploreFilters.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+    if(exploreFilters.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+    if(exploreFilters.sort==='rating') list.sort((a,b)=>b.rating-a.rating);
+
+    document.getElementById('result-count').textContent = list.length + (list.length===1?' listing':' listings');
+
+    const grid = document.getElementById('explore-grid');
+    if(list.length===0){
+      grid.innerHTML = '';
+      grid.parentElement.querySelector('.empty-inject')?.remove();
+      const empty = document.createElement('div');
+      empty.className = 'empty-state empty-inject';
+      empty.innerHTML = '<h3>Nothing matches yet</h3><p>Try a different category, or widen your availability filter.</p>';
+      grid.after(empty);
+    } else {
+      document.querySelector('.empty-inject')?.remove();
+      grid.innerHTML = list.map(tagCardHtml).join('');
+      bindCardOpens(grid);
+    }
+  }
+
+  ['filter-search'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', e=>{
+      exploreFilters.q = e.target.value; renderExplore();
+    });
+  });
+  document.getElementById('filter-category').addEventListener('change', e=>{ exploreFilters.category=e.target.value; renderExplore(); });
+  document.getElementById('filter-availability').addEventListener('change', e=>{ exploreFilters.avail=e.target.value; renderExplore(); });
+  document.getElementById('filter-sort').addEventListener('change', e=>{ exploreFilters.sort=e.target.value; renderExplore(); });
+  document.getElementById('filter-verified').addEventListener('change', e=>{ exploreFilters.verified=e.target.checked; renderExplore(); });
+
+  /* ===================== ITEM DETAIL ===================== */
+  function renderItemDetail(){
+    const root = document.getElementById('item-detail-root');
+    const item = findItem(state.itemId);
+    if(!item){ root.innerHTML = '<p>Listing not found.</p>'; return; }
+    const am = availMeta(item.avail);
+    const isMine = item.owner === 'You';
+    const initials = item.owner.split(' ').map(w=>w[0]).join('').slice(0,2);
+
+    root.innerHTML = `
+      <div>
+        <div class="detail-media">${iconSvg(item.category)}
+          <div class="stamp ${am.cls}" style="top:14px;right:14px;">${am.label}</div>
+        </div>
+        <div class="detail-title-row">
+          <div>
+            <div class="tag-cat" style="margin-bottom:6px;">${catLabel(item.category)}</div>
+            <h1>${item.title}</h1>
+          </div>
+        </div>
+        <div class="rating-line">
+          <span class="stars">★★★★★</span> <span>${item.rating.toFixed(1)}</span>
+          <span class="dot"></span> <span>${item.distance>0? item.distance.toFixed(1)+' km away' : 'Your listing'}</span>
+          <span class="dot"></span> <span class="mono">Confirmed ${item.lastConfirmed}</span>
+          ${item.verified? `<span class="dot"></span><span class="verified-mark">✓ Borrowly Verified</span>` : ''}
+        </div>
+        <p style="color:var(--charcoal);font-size:14.5px;line-height:1.7;max-width:520px;">${item.desc}</p>
+        <h4 style="margin:22px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">What's included</h4>
+        <ul class="includes-list">${item.includes.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <div class="divider-note">Available window: ${fmtDate(item.from)} — ${fmtDate(item.to)}</div>
+      </div>
+      <div class="side-card" id="request-panel">
+        <h4>Borrow this item</h4>
+        <div class="price-line"><span>Rental price</span><strong>₹${item.price}/day</strong></div>
+        <div class="price-line"><span>Security deposit</span><strong>₹${item.deposit}</strong></div>
+        <div class="date-fields">
+          <div><label>From</label><input type="date" id="req-from" min="${item.from}" max="${item.to}" value="${item.from}"></div>
+          <div><label>To</label><input type="date" id="req-to" min="${item.from}" max="${item.to}" value="${item.to < addDays(item.from,1) ? item.to : addDays(item.from,1)}"></div>
+        </div>
+        <div class="price-line" id="est-total"></div>
+        ${isMine
+          ? `<div class="hint" style="margin-top:10px;">This is your own listing — manage requests for it from the Dashboard.</div><button class="btn btn-ghost" style="margin-top:10px;width:100%;" data-nav="dashboard">Go to Dashboard</button>`
+          : `<button class="btn btn-brass" id="btn-request" style="width:100%;margin-top:6px;">Request to Borrow</button><div class="hint">You won't be charged until ${item.owner.split(' ')[0]} accepts.</div>`
+        }
+        <div class="owner-card">
+          <div class="owner-avatar">${initials}</div>
+          <div>
+            <div class="owner-name">${item.owner}</div>
+            <div class="owner-sub">${item.verified? 'Verified owner · ' : ''}Responds within a few hours</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    function updateEstimate(){
+      const from = document.getElementById('req-from').value;
+      const to = document.getElementById('req-to').value;
+      const days = Math.max(1, dayDiff(from, to));
+      const rentalTotal = days * item.price;
+      document.getElementById('est-total').innerHTML = `<span>${days} day${days>1?'s':''} rental</span><strong>₹${rentalTotal} + ₹${item.deposit} deposit</strong>`;
+    }
+    if(!isMine){
+      document.getElementById('req-from').addEventListener('change', ()=>{
+        const to = document.getElementById('req-to');
+        if(to.value < document.getElementById('req-from').value) to.value = document.getElementById('req-from').value;
+        updateEstimate();
+      });
+      document.getElementById('req-to').addEventListener('change', updateEstimate);
+      updateEstimate();
+
+      document.getElementById('btn-request').addEventListener('click', ()=>{
+        const from = document.getElementById('req-from').value;
+        const to = document.getElementById('req-to').value;
+        const days = Math.max(1, dayDiff(from, to));
+        const total = days*item.price + item.deposit;
+        requests.unshift({
+          id:'r'+(requestIdCounter++), itemId:item.id, itemTitle:item.title,
+          direction:'outgoing', counterpart:item.owner, from, to, status:'pending', total
+        });
+        toast('Request sent to ' + item.owner + " — you'll be notified once they respond.");
+        goto('dashboard', {dashSub:'borrowings'});
+      });
+    }
+  }
+
+  function fmtDate(d){
+    const dt = new Date(d+'T00:00:00');
+    return dt.toLocaleDateString('en-IN', {month:'short', day:'numeric'});
+  }
+  function dayDiff(a,b){
+    return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000) + 1;
+  }
+  function addDays(d, n){
+    const dt = new Date(d+'T00:00:00'); dt.setDate(dt.getDate()+n);
+    return dt.toISOString().slice(0,10);
+  }
+
+  /* ===================== ADD LISTING ===================== */
+  populateCategorySelect(document.getElementById('lf-category'), false);
+  document.getElementById('listing-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const title = document.getElementById('lf-title').value.trim();
+    const category = document.getElementById('lf-category').value;
+    const price = Number(document.getElementById('lf-price').value);
+    const deposit = Number(document.getElementById('lf-deposit').value);
+    const from = document.getElementById('lf-from').value;
+    const to = document.getElementById('lf-to').value;
+    const desc = document.getElementById('lf-desc').value.trim() || 'No additional description provided.';
+    const includesRaw = document.getElementById('lf-includes').value.trim();
+    const includes = includesRaw ? includesRaw.split(',').map(s=>s.trim()).filter(Boolean) : ['Item as described'];
+
+    if(!title || !price || !deposit || !from || !to){ toast('Fill in the required fields first.'); return; }
+    if(to < from){ toast('“Available to” must be after “Available from”.'); return; }
+
+    const newItem = {
+      id: nextId(), title, category, price, deposit, distance:0, avail:'available',
+      rating:0, verified:false, owner:'You', lastConfirmed:'Just now', from, to, desc, includes
+    };
+    myItems.unshift(newItem);
+    e.target.reset();
+    toast("Listing published — it's now live under My Listings.");
+    goto('dashboard', {dashSub:'listings'});
+  });
+
+  /* ===================== DASHBOARD ===================== */
+  document.querySelectorAll('.subtabs button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.dashSub = b.dataset.sub;
+      renderDashboard();
+    });
+  });
+
+  function statusLabel(s){
+    return {pending:'Pending', accepted:'Approved', paid:'Paid', handed_over:'On loan', returned:'Returned', rated:'Completed', declined:'Declined'}[s] || s;
+  }
+
+  function requestActionsHtml(r){
+    if(r.direction==='outgoing'){
+      switch(r.status){
+        case 'pending': return `
+          <div class="req-actions">
+            <button class="btn btn-ghost btn-sm" data-act="demo-accept" data-id="${r.id}">Demo: owner accepts</button>
+            <button class="btn btn-rust btn-sm" data-act="demo-decline" data-id="${r.id}">Demo: owner declines</button>
+          </div>`;
+        case 'accepted': return `<button class="btn btn-brass btn-sm" data-act="pay" data-id="${r.id}">Pay ₹${r.total}</button>`;
+        case 'paid': return `<button class="btn btn-moss btn-sm" data-act="confirm-received" data-id="${r.id}">Confirm I received it</button>`;
+        case 'handed_over': return `<button class="btn btn-moss btn-sm" data-act="confirm-returned" data-id="${r.id}">Confirm I returned it</button>`;
+        case 'returned': return starInputHtml(r.id);
+        case 'rated': return `<span class="req-status status-rated">Completed</span>`;
+        case 'declined': return `<span class="req-status status-declined">Declined</span>`;
+      }
+    } else {
+      switch(r.status){
+        case 'pending': return `
+          <div class="req-actions">
+            <button class="btn btn-moss btn-sm" data-act="accept" data-id="${r.id}">Accept</button>
+            <button class="btn btn-rust btn-sm" data-act="decline" data-id="${r.id}">Decline</button>
+          </div>`;
+        case 'accepted': return `<button class="btn btn-ghost btn-sm" data-act="demo-pay" data-id="${r.id}">Demo: borrower pays</button>`;
+        case 'paid': return `<button class="btn btn-brass btn-sm" data-act="owner-handover" data-id="${r.id}">Confirm handover</button>`;
+        case 'handed_over': return `<button class="btn btn-moss btn-sm" data-act="owner-return" data-id="${r.id}">Confirm item returned</button>`;
+        case 'returned': return starInputHtml(r.id);
+        case 'rated': return `<span class="req-status status-rated">Completed</span>`;
+        case 'declined': return `<span class="req-status status-declined">Declined</span>`;
+      }
+    }
+    return '';
+  }
+
+  function starInputHtml(id){
+    let html = `<div class="star-input" data-rate-for="${id}">`;
+    for(let i=1;i<=5;i++) html += `<button type="button" data-star="${i}">★</button>`;
+    html += `</div>`;
+    return html;
+  }
+
+  function reqCardHtml(r){
+    const item = findItem(r.itemId);
+    const other = r.direction==='outgoing' ? `Owner: ${r.counterpart}` : `Borrower: ${r.counterpart}`;
+    return `
+    <div class="req-card" data-req="${r.id}">
+      <div class="req-media">${iconSvg(item ? item.category : 'other')}</div>
+      <div class="req-main">
+        <div class="req-title">${r.itemTitle}</div>
+        <div class="req-sub">${other} · ${fmtDate(r.from)}–${fmtDate(r.to)} · <span class="mono">₹${r.total}</span></div>
+      </div>
+      <span class="req-status status-${r.status}">${statusLabel(r.status)}</span>
+      ${requestActionsHtml(r)}
+    </div>`;
+  }
+
+  function renderDashboard(){
+    document.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('active', b.dataset.sub===state.dashSub));
+    const root = document.getElementById('dashboard-root');
+    const pendingIncoming = requests.filter(r=>r.direction==='incoming' && r.status==='pending').length;
+    document.getElementById('req-badge').textContent = pendingIncoming>0 ? '('+pendingIncoming+')' : '';
+
+    if(state.dashSub==='borrowings'){
+      const mine = requests.filter(r=>r.direction==='outgoing');
+      root.innerHTML = mine.length ? mine.map(reqCardHtml).join('') :
+        `<div class="empty-state"><h3>No borrowings yet</h3><p>When you request an item, it'll show up here.</p><button class="btn btn-brass" data-nav="explore">Explore listings</button></div>`;
+    } else if(state.dashSub==='listings'){
+      if(myItems.length===0){
+        root.innerHTML = `<div class="empty-state"><h3>Nothing listed yet</h3><p>List something sitting unused and start earning from it.</p><button class="btn btn-brass" data-nav="add-listing">List an item</button></div>`;
+      } else {
+        root.innerHTML = `<div class="tag-grid">${myItems.map(tagCardHtml).join('')}</div>`;
+      }
+    } else if(state.dashSub==='requests'){
+      const incoming = requests.filter(r=>r.direction==='incoming');
+      root.innerHTML = incoming.length ? incoming.map(reqCardHtml).join('') :
+        `<div class="empty-state"><h3>No requests yet</h3><p>Incoming borrow requests for your listings will appear here.</p></div>`;
+    }
+
+    bindCardOpens(root);
+    bindDashboardActions(root);
+  }
+
+  function findRequest(id){ return requests.find(r=>r.id===id); }
+
+  function bindDashboardActions(root){
+    root.querySelectorAll('[data-act]').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const r = findRequest(id);
+        if(!r) return;
+        const act = btn.dataset.act;
+        if(act==='accept'){ r.status='accepted'; toast('Request accepted.'); }
+        else if(act==='decline'){ r.status='declined'; toast('Request declined.'); }
+        else if(act==='demo-accept'){ r.status='accepted'; toast(r.counterpart+' accepted your request.'); }
+        else if(act==='demo-decline'){ r.status='declined'; toast(r.counterpart+' declined your request.'); }
+        else if(act==='pay'){ r.status='paid'; toast('Payment confirmed — ₹'+r.total+' held for this borrow.'); }
+        else if(act==='demo-pay'){ r.status='paid'; toast(r.counterpart+' paid — funds held until return.'); }
+        else if(act==='confirm-received'){ r.status='handed_over'; toast('Marked as received — enjoy!'); }
+        else if(act==='owner-handover'){ r.status='handed_over'; toast('Handover confirmed.'); }
+        else if(act==='confirm-returned'){ r.status='returned'; toast('Marked as returned.'); }
+        else if(act==='owner-return'){ r.status='returned'; toast('Return confirmed — deposit released.'); }
+        renderDashboard();
+      });
+    });
+    root.querySelectorAll('[data-rate-for]').forEach(group=>{
+      group.querySelectorAll('[data-star]').forEach(starBtn=>{
+        starBtn.addEventListener('click', e=>{
+          e.stopPropagation();
+          const id = group.dataset.rateFor;
+          const r = findRequest(id);
+          if(r){ r.status='rated'; toast('Thanks for rating this transaction.'); renderDashboard(); }
+        });
+      });
+    });
+  }
+
+  /* ===================== PROFILE ===================== */
+  function renderProfile(){
+    const completed = requests.filter(r=>r.status==='rated').length;
+    const borrowedCount = requests.filter(r=>r.direction==='outgoing').length;
+    document.getElementById('profile-sub').innerHTML = `<span class="stars">★★★★★</span> <span>${user.rating.toFixed(1)}</span><span class="dot"></span><span>Member since ${user.memberSince}</span>${user.verified? '<span class="dot"></span><span class="verified-mark">✓ Borrowly Verified</span>' : ''}`;
+    document.getElementById('profile-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">${myItems.length}</div><div class="stat-label">Items listed</div></div>
+      <div class="stat-card"><div class="stat-num">${borrowedCount}</div><div class="stat-label">Items borrowed</div></div>
+      <div class="stat-card"><div class="stat-num">${completed}</div><div class="stat-label">Completed loans</div></div>
+      <div class="stat-card"><div class="stat-num">${user.rating.toFixed(1)}</div><div class="stat-label">Average rating</div></div>
+    `;
+    document.getElementById('verify-status').textContent = user.verified
+      ? "You're Borrowly Verified — verified listings get more requests."
+      : 'Not verified yet. Verification confirms your identity and builds borrower trust.';
+    const btn = document.getElementById('btn-verify');
+    btn.textContent = user.verified ? 'Verified ✓' : 'Get Borrowly Verified';
+    btn.disabled = user.verified;
+  }
+  document.getElementById('btn-verify').addEventListener('click', ()=>{
+    user.verified = true;
+    myItems.forEach(i=>i.verified=true);
+    toast("You're now Borrowly Verified.");
+    renderProfile();
+  });
+
+  /* ===================== MASTER RENDER ===================== */
+  function render(){
+    if(state.page==='home') renderHome();
+    else if(state.page==='explore') renderExplore();
+    else if(state.page==='item') renderItemDetail();
+    else if(state.page==='dashboard') renderDashboard();
+    else if(state.page==='profile') renderProfile();
+  }
+
+  goto('home');
+})();
+</script>
+</body>
+</html>
